@@ -1,0 +1,4 @@
+{
+  "00-cover.png": "Illustrated cover showing the primary and standby sites connected to a traffic switch.",
+  "01-architecture.png": "The HAProxy pair prefers Site A over IPsec. After two failed health checks it routes traffic through Traefik to two Flask pods on K3s. MariaDB replicates from Site A to a read-only standby."
+}

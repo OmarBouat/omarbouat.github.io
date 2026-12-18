@@ -80,6 +80,34 @@ document.querySelectorAll('[data-filter]').forEach(button => {
 });
 
 const items = {
+  'web-failover': {
+    category: 'INFRASTRUCTURE · WEB AVAILABILITY',
+    title: 'Two-Site Web Failover',
+    description: 'I built the backup site for a guestbook shared across two sites. If the primary site becomes unreachable, visitors can still read entries on a local K3s cluster.',
+    details: [
+      'Provisioned five Debian VMs with Vagrant and Ansible behind an OPNsense gateway. Two HAProxy servers share a virtual IP through Keepalived.',
+      'Configured HAProxy to check the primary app over IPsec and switch to the standby when the check fails.',
+      'Deployed the Flask guestbook on two K3s nodes. It reads from a MariaDB replica and blocks writes until a coordinated database promotion.',
+      'Simulated a lost connection to the primary site, verified that both proxies served the standby, then restored connectivity and confirmed traffic returned automatically.',
+      'Monitored CPU and memory on both K3s nodes with Prometheus and Grafana.'
+    ],
+    tags: ['HAProxy', 'Keepalived', 'K3s', 'MariaDB', 'OPNsense', 'IPsec', 'Vagrant', 'Ansible']
+  },
+  platelens: {
+    category: 'COMPUTER VISION · OPTICAL CHARACTER RECOGNITION',
+    title: 'PlateLens',
+    description: 'Our team built PlateLens to read Tunisian license plates in photos and uploaded videos. The app highlights each plate, records video timestamps and exports annotated media, CSV and JSON.',
+    details: [
+      'Combined a pretrained YOLO11n vehicle detector with a second detector fine-tuned to locate plates inside each vehicle.',
+      'Fine-tuned PARSeq on real, augmented and synthetic plate crops. The reader checks both orientations and validates the format of the predicted text.',
+      'Compared three OCR models with the same detectors on 279 test photos of standard Tunisian plates, split by plate identity.',
+      'The PARSeq pipeline read 255 plates exactly (91.4%), compared with 225 for EasyOCR and 132 for a CRNN trained from scratch.',
+      'Added experimental support for NT plates. Only three real NT photos were available for development checks.'
+    ],
+    tags: ['Python', 'PyTorch', 'YOLO11n', 'OpenCV', 'PARSeq', 'EasyOCR', 'Gradio'],
+    repository: 'https://github.com/OmarBouat/PlateLens',
+    demo: 'https://huggingface.co/spaces/OmarBouat/platelens'
+  },
   'big-data': {
     category: 'DATA ENGINEERING · HIGH-AVAILABILITY LAB',
     title: 'Hadoop HA & Big Data Platform',
@@ -281,7 +309,15 @@ function renderPhoto(index) {
   document.querySelector('#gallery-original').href = photo.src;
   document.querySelector('#gallery-caption').textContent = photo.caption || '';
   document.querySelector('#gallery-counter').textContent = (photoIndex + 1) + ' / ' + activePhotos.length;
-  document.querySelectorAll('.gallery-thumbnail').forEach((button, i) => button.setAttribute('aria-pressed', String(i === photoIndex)));
+  thumbnails.querySelectorAll('.gallery-thumbnail').forEach((button, i) => {
+    button.setAttribute('aria-pressed', String(i === photoIndex));
+  });
+  if (thumbnails.scrollWidth > thumbnails.clientWidth) {
+    const selected = thumbnails.children[photoIndex].getBoundingClientRect();
+    const strip = thumbnails.getBoundingClientRect();
+    if (selected.left < strip.left) thumbnails.scrollLeft += selected.left - strip.left;
+    else if (selected.right > strip.right) thumbnails.scrollLeft += selected.right - strip.right;
+  }
 }
 function populateGallery() {
   activePhotos = media.albums[activeId] || [];
@@ -335,11 +371,18 @@ function openItem(id, trigger) {
   }));
   const links = document.querySelector('#dialog-links');
   links.replaceChildren();
-  if (item.repository) {
-    const source = document.createElement('a');
-    source.href = item.repository; source.target = '_blank'; source.rel = 'noopener noreferrer';
-    source.className = 'button button-primary'; source.textContent = 'View on GitHub ↗';
-    links.append(source);
+  for (const [href, label, style] of [
+    [item.repository, 'View on GitHub ↗', 'button-primary'],
+    [item.demo, 'Try the demo ↗', 'button-secondary']
+  ]) {
+    if (!href) continue;
+    const link = document.createElement('a');
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.className = 'button ' + style;
+    link.textContent = label;
+    links.append(link);
   }
   const discuss = document.createElement('a');
   discuss.href = 'mailto:' + email + '?subject=' + encodeURIComponent('Let’s talk about ' + item.title);

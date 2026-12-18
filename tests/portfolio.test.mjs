@@ -73,7 +73,9 @@ test('all internal links, local assets, and SVG references resolve without place
   const css = await readFile(path.join(root, 'src/css/portfolio.css'), 'utf8');
   for (const [, url] of css.matchAll(/url\(["']?(\/[^"')]+)["']?\)/g)) await access(path.join(root, 'public', url));
   assert.equal(document.querySelectorAll('h1').length, 1);
-  assert.equal(document.querySelectorAll('.project-card').length, 6);
+  assert.equal(document.querySelectorAll('.project-card').length, 8);
+  assert.equal(document.querySelector('[data-filter="all"] span').textContent, '8');
+  assert.equal(document.querySelector('.project-count').textContent, '8 projects');
   assert.equal(document.querySelectorAll('.moment-card').length, 6);
   assert.doesNotMatch(html, /googletagmanager|Lorem ipsum|Your Name|UA-122228201/);
 });
@@ -82,18 +84,20 @@ test('project filters change visible projects, count, and pressed states', () =>
   const { document, click } = setup();
   const visible = () => [...document.querySelectorAll('.project-card')].filter(card => !card.hidden);
   click('[data-filter="ml"]');
-  assert.equal(visible().length, 2);
+  assert.deepEqual(visible().map(card => card.dataset.albumCard), ['platelens', 'vision', 'crop']);
   assert.ok(visible().every(card => card.dataset.category === 'ml'));
-  assert.equal(document.querySelector('.project-count').textContent, '2 projects');
+  assert.equal(document.querySelector('.project-count').textContent, '3 projects');
   assert.equal(document.querySelector('[data-filter="ml"]').getAttribute('aria-pressed'), 'true');
   click('[data-filter="infrastructure"]');
+  assert.deepEqual(visible().map(card => card.dataset.albumCard), ['llm', 'kubernetes', 'web-failover']);
   assert.ok(visible().every(card => card.dataset.category === 'infrastructure'));
   click('[data-filter="data"]');
   assert.equal(visible().length, 2);
   assert.deepEqual(visible().map(card => card.dataset.albumCard), ['big-data', 'pda']);
   assert.equal(document.querySelector('.project-count').textContent, '2 projects');
   click('[data-filter="all"]');
-  assert.equal(visible().length, 6);
+  assert.equal(visible().length, 8);
+  assert.equal(document.querySelector('.project-count').textContent, '8 projects');
 });
 
 test('CV technologies scroll accessibly, can all be viewed when paused, and follow motion preferences', () => {
@@ -206,7 +210,13 @@ test('all project and event buttons open details, tolerate empty albums, and res
     if (trigger.dataset.open === 'kubernetes') assert.equal(repository.href, 'https://github.com/OmarBouat/K8S_IaC');
     else if (trigger.dataset.open === 'pda') assert.equal(repository.href, 'https://github.com/OmarBouat/Project-Data-Analysis');
     else if (trigger.dataset.open === 'big-data') assert.equal(repository.href, 'https://github.com/OmarBouat/big-data-ha-cluster');
+    else if (trigger.dataset.open === 'platelens') assert.equal(repository.href, 'https://github.com/OmarBouat/PlateLens');
     else assert.equal(repository, null);
+    const demo = document.querySelector('#dialog-links .button-secondary');
+    if (trigger.dataset.open === 'platelens') {
+      assert.equal(demo.href, 'https://huggingface.co/spaces/OmarBouat/platelens');
+      assert.equal(demo.rel, 'noopener noreferrer');
+    } else assert.equal(demo, null);
     click('.dialog-close');
     assert.equal(dialog.hasAttribute('open'), false);
     assert.equal(document.body.classList.contains('dialog-open'), false);
@@ -320,7 +330,7 @@ test('HTTP serves the portrait, photo manifest, CV, and assets, and rejects priv
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + server.address().port;
   try {
-    for (const [route, type] of [['/', 'text/html'], ['/main.js', 'text/javascript'], ['/main.js?v=big-data-20261126-2', 'text/javascript'], ['/theme.js', 'text/javascript'], ['/css/portfolio.css', 'text/css'], ['/css/portfolio.css?v=big-data-20261126-2', 'text/css'], ['/fonts/dm-sans.woff2', 'font/woff2'], ['/images/profile/portrait.png', 'image/png'], ['/media.json', 'application/json'], ['/Omar_Bouattour.pdf', 'application/pdf']]) {
+    for (const [route, type] of [['/', 'text/html'], ['/main.js', 'text/javascript'], ['/main.js?v=projects-20261214', 'text/javascript'], ['/theme.js', 'text/javascript'], ['/css/portfolio.css', 'text/css'], ['/css/portfolio.css?v=big-data-20261126-2', 'text/css'], ['/fonts/dm-sans.woff2', 'font/woff2'], ['/images/profile/portrait.png', 'image/png'], ['/media.json', 'application/json'], ['/Omar_Bouattour.pdf', 'application/pdf']]) {
       const response = await fetch(origin + route);
       assert.equal(response.status, 200, route);
       assert.ok(response.headers.get('content-type').startsWith(type), route);
@@ -342,13 +352,13 @@ test('HTTP serves the portrait, photo manifest, CV, and assets, and rejects priv
   }
 });
 
-test('approved project covers appear first and retain all selected screenshots in their galleries', async () => {
+test('illustrated project covers appear first and retain the selected images in their galleries', async () => {
   const media = await buildMedia(root);
-  const selections = [['llm', 2], ['kubernetes', 2], ['pda', 6], ['vision', 6], ['crop', 4]];
+  const selections = [['llm', 2], ['kubernetes', 2], ['web-failover', 2], ['platelens', 7], ['pda', 6], ['vision', 6], ['crop', 4]];
   for (const [id, count] of selections) {
     assert.equal(media.albums[id].length, count, id + ' should publish the selected images');
     assert.ok(media.albums[id][0].src.endsWith('/00-cover.png'));
-    assert.match(media.albums[id][0].caption, /^Illustrated cover:/);
+    assert.match(media.albums[id][0].caption, /^Illustrated cover\b/);
     for (const photo of media.albums[id]) {
       await access(path.join(root, 'public', photo.src));
       assert.ok(photo.caption.length > 10);
@@ -367,7 +377,13 @@ test('approved project covers appear first and retain all selected screenshots i
       assert.equal(app.document.querySelector('#dialog-title').textContent, 'Student Mental Health Analysis');
       assert.equal(app.document.querySelector('#dialog-links a[target="_blank"]').href, 'https://github.com/OmarBouat/Project-Data-Analysis');
     }
-    for (let i = 1; i < count; i++) app.click('.gallery-next');
+    app.click('.gallery-next');
+    if (id === 'web-failover' || id === 'platelens') {
+      const diagram = '/images/projects/' + id + '/01-architecture.png';
+      assert.equal(app.document.querySelector('#gallery-image').getAttribute('src'), diagram);
+      assert.equal(app.document.querySelector('#gallery-original').getAttribute('href'), diagram);
+    }
+    for (let i = 2; i < count; i++) app.click('.gallery-next');
     assert.equal(app.document.querySelector('#gallery-counter').textContent, count + ' / ' + count);
     app.click('.gallery-next');
     assert.equal(app.document.querySelector('#gallery-counter').textContent, '1 / ' + count);

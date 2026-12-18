@@ -14,6 +14,8 @@ Create the relevant folder and add your photos:
 | --- | --- |
 | LLM serving platform | `projects/llm/` |
 | Kubernetes platform | `projects/kubernetes/` |
+| Two-Site Web Failover | `projects/web-failover/` |
+| PlateLens | `projects/platelens/` |
 | Vegetable classification | `projects/vision/` |
 | Crop recommendation | `projects/crop/` |
 | Student mental health analysis (PDA) | `projects/student-mental-health/` |
@@ -61,10 +63,12 @@ New album folder definitions live in `content/albums.json`; add matching card an
 
 ## Curated project galleries
 
-All six projects begin with approved illustrated covers: `00-cover.png` for the original five projects and `00-thumbnail.png` for Big Data. Keep the cover first; it supplies the card thumbnail and first gallery image. The PDA and vegetable-classification galleries each also publish five selected screenshots (six images including the cover). Only selected images live under `public/images/projects/`. Keep complete slide sets and other source uploads outside the repository.
+Use `00-cover.png` for each project's illustrated cover, except Big Data, which uses `00-thumbnail.png`. The first image doubles as the card thumbnail. Only selected images live under `public/images/projects/`. Keep complete slide sets and other source uploads outside the repository.
 
 - **Student Mental Health Analysis:** source slides **7, 18, 25, 30, 36**. They show the survey cohort, PCA explained variance, correspondence analysis, K-means projection, and balanced model evaluation.
 - **Vegetable Image Classification:** source slides **1, 3, 9, 11, 15**. They show the overview, model approaches, test results, prediction examples, and accuracy-versus-efficiency trade-offs.
+- **PlateLens** places `01-architecture.png` second to show how uploads reach the shared recognition engine and how it produces annotated media and exports. Slides **32, 9, 19, 25 and 30** from the corrected presentation follow in that order.
+- **Two-Site Web Failover** pairs the cover with `01-architecture.png`. The diagram traces the primary and standby HTTP routes, one-way MariaDB replication, monitoring and backups. Keep private lab configuration and backups outside the gallery.
 
 The PDA album folder is `public/images/projects/student-mental-health/`. Retain five selected screenshots plus the cover in each of these curated folders.
 

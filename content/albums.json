@@ -7,6 +7,14 @@
     "folder": "projects/kubernetes",
     "title": "Kubernetes Platform"
   },
+  "web-failover": {
+    "folder": "projects/web-failover",
+    "title": "Two-Site Web Failover"
+  },
+  "platelens": {
+    "folder": "projects/platelens",
+    "title": "PlateLens"
+  },
   "vision": {
     "folder": "projects/vision",
     "title": "Vegetable Image Classification"
