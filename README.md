@@ -32,7 +32,7 @@ The current portrait and event photographs were supplied by Omar. The portrait l
 
 The development server refreshes the photo manifest on page reload. Build and redeploy after changing photos on the hosted site.
 
-All eight projects start with illustrated covers. The student mental health (PDA) project uses the supplied presentation and [analysis notebooks](https://github.com/OmarBouat/Project-Data-Analysis). The PDA, vegetable classification and PlateLens galleries each include five selected slides. Crop recommendation includes three. PlateLens and Two-Site Web Failover show detailed architecture diagrams immediately after their covers. See the photo guide for slide numbers.
+All eight projects start with illustrated covers. The student mental health (PDA) project uses the supplied presentation and [analysis notebooks](https://github.com/OmarBouat/Project-Data-Analysis). The PDA and vegetable classification galleries each include five selected slides. PlateLens includes four and crop recommendation includes three. PlateLens and Two-Site Web Failover show detailed architecture diagrams immediately after their covers. See the photo guide for slide numbers.
 
 **Hadoop HA & Big Data Platform** links to [its public repository](https://github.com/OmarBouat/big-data-ha-cluster). Its architecture diagram shows the four VMs in the single-host lab, HDFS/YARN availability, Spark, Hive, HBase and MySQL metadata failover.
 

@@ -354,7 +354,7 @@ test('HTTP serves the portrait, photo manifest, CV, and assets, and rejects priv
 
 test('illustrated project covers appear first and retain the selected images in their galleries', async () => {
   const media = await buildMedia(root);
-  const selections = [['llm', 2], ['kubernetes', 2], ['web-failover', 2], ['platelens', 7], ['pda', 6], ['vision', 6], ['crop', 4]];
+  const selections = [['llm', 2], ['kubernetes', 2], ['web-failover', 2], ['platelens', 6], ['pda', 6], ['vision', 6], ['crop', 4]];
   for (const [id, count] of selections) {
     assert.equal(media.albums[id].length, count, id + ' should publish the selected images');
     assert.ok(media.albums[id][0].src.endsWith('/00-cover.png'));

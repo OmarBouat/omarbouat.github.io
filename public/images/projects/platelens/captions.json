@@ -1,7 +1,6 @@
 {
   "00-cover.png": "Illustrated cover showing PlateLens locating a Tunisian license plate and enlarging the text for recognition.",
   "01-architecture.png": "PlateLens architecture. The local server and Hugging Face Space share the same YOLO11n detectors and PARSeq reader. Format checks and overlap removal precede annotated media, CSV and JSON exports.",
-  "02-web-app.png": "The PlateLens web app highlights a detected plate on a car and offers an annotated image, CSV and JSON downloads.",
   "03-pipeline.png": "YOLO11n detects each vehicle and its plate. PlateLens crops, orients and resizes the plate before PARSeq reads the text.",
   "04-fine-tuning.png": "The PARSeq visual encoder stays frozen while the decoder and prediction head learn to recognize plate characters.",
   "05-ocr-results.png": "On 279 standard plate crops, the fine-tuned PARSeq reader achieved 94.98% exact matches and a 0.93% character error rate.",
